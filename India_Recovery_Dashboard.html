@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en" id="app" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🐴 India's Recovery</title>
+<style>
+:root {
+  --bg: #0d0f14;
+  --surface: #161920;
+  --surface2: #1e2130;
+  --surface3: #252a3a;
+  --text: #e8e4dc;
+  --text2: #a09890;
+  --text3: #6a6460;
+  --border: #2a2f42;
+  --accent: #7c5cbf;
+  --accent2: #a07de0;
+  --danger: #c0392b;
+  --warn: #d4830a;
+  --safe: #27ae60;
+  --card-shadow: 0 4px 24px rgba(0,0,0,0.5);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+}
+[data-theme="light"] {
+  --bg: #f4f0eb;
+  --surface: #ffffff;
+  --surface2: #f0ece6;
+  --surface3: #e8e2d8;
+  --text: #1a1612;
+  --text2: #5a504a;
+  --text3: #9a908a;
+  --border: #d8d0c4;
+  --card-shadow: 0 4px 20px rgba(0,0,0,0.12);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--text);overflow:hidden}
+button{cursor:pointer;font-family:var(--font);border:none;outline:none}
+input,textarea{font-family:var(--font);outline:none}
+
+/* LAYOUT */
+#app-wrap{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;position:relative}
+#day-bg{position:fixed;inset:0;z-index:0;transition:background 1.2s ease;pointer-events:none}
+#day-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.3) 0%,rgba(0,0,0,0.6) 100%)}
+
+/* HEADER */
+#header{position:relative;z-index:10;padding:12px 16px 8px;background:rgba(0,0,0,0.4);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.08)}
+.header-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.header-title{display:flex;align-items:center;gap:8px}
+.horse-logo{font-size:22px;line-height:1}
+.title-text{font-size:16px;font-weight:700;letter-spacing:0.5px;color:var(--text)}
+.title-sub{font-size:11px;color:var(--text2);letter-spacing:0.3px}
+.header-controls{display:flex;align-items:center;gap:8px}
+.toggle-btn{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;transition:all 0.2s;border:1.5px solid var(--border)}
+.toggle-btn.patient{background:var(--accent);color:#fff;border-color:var(--accent)}
+.toggle-btn.caregiver{background:var(--surface2);color:var(--text2);border-color:var(--border)}
+.mode-btn{width:34px;height:34px;border-radius:50%;background:var(--surface2);color:var(--text);font-size:16px;display:flex;align-items:center;justify-content:center}
+
+/* PHASE BADGE */
+.phase-strip{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding:0 2px}
+.phase-badge{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:4px 10px;border-radius:12px;background:rgba(255,255,255,0.08)}
+.phase-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.day-info{font-size:11px;color:var(--text2)}
+
+/* DAY NAVIGATION */
+#day-nav{position:relative;z-index:10;display:flex;align-items:center;gap:0;background:rgba(0,0,0,0.3);backdrop-filter:blur(10px);padding:8px 16px;border-bottom:1px solid rgba(255,255,255,0.06);overflow-x:auto;scrollbar-width:none}
+#day-nav::-webkit-scrollbar{display:none}
+.day-nav-btn{flex-shrink:0;width:44px;height:44px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:transparent;color:var(--text3);font-size:10px;gap:1px;border:1.5px solid transparent;transition:all 0.2s;cursor:pointer}
+.day-nav-btn .day-num{font-size:14px;font-weight:700;line-height:1}
+.day-nav-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(124,92,191,0.15)}
+.day-nav-btn.preop{color:var(--text3)}
+.day-nav-btn.has-data::after{content:'•';font-size:8px;position:absolute;bottom:2px;color:var(--safe)}
+.day-nav-btn:not(.active):hover{background:var(--surface2)}
+.nav-arrow{flex-shrink:0;background:var(--surface2);color:var(--text);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:16px;margin:0 4px}
+
+/* MAIN SCROLL */
+#main{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;z-index:5;padding:16px;padding-bottom:100px;scrollbar-width:thin;scrollbar-color:var(--surface3) transparent}
+#main::-webkit-scrollbar{width:4px}
+#main::-webkit-scrollbar-track{background:transparent}
+#main::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:2px}
+
+/* CARDS */
+.card{background:rgba(22,25,32,0.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--card-shadow)}
+[data-theme="light"] .card{background:rgba(255,255,255,0.92)}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-title{font-size:13px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:var(--text2);display:flex;align-items:center;gap:6px}
+.card-title .icon{font-size:16px}
+
+/* MOTIVATIONAL */
+.motive-card{background:linear-gradient(135deg,rgba(124,92,191,0.2),rgba(160,125,224,0.1));border-color:rgba(124,92,191,0.3);text-align:center;padding:20px}
+.motive-icon{font-size:32px;margin-bottom:8px}
+.motive-text{font-size:15px;line-height:1.5;color:var(--text);font-style:italic}
+.motive-sub{font-size:12px;color:var(--text2);margin-top:6px}
+
+/* RECOVERY SCORE */
+.score-row{display:flex;gap:10px;margin-bottom:12px}
+.score-card{flex:1;background:var(--surface2);border-radius:var(--radius-sm);padding:12px;text-align:center;border:1px solid var(--border)}
+.score-val{font-size:26px;font-weight:800;line-height:1}
+.score-label{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-top:2px}
+
+/* CHECKLIST */
+.check-item{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.check-item:last-child{border-bottom:none}
+.check-box{width:22px;height:22px;border-radius:6px;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;margin-top:1px}
+.check-box.checked{background:var(--safe);border-color:var(--safe)}
+.check-box.checked::after{content:'✓';color:white;font-size:13px;font-weight:700}
+.check-text{font-size:14px;line-height:1.4;color:var(--text)}
+.check-text.checked{color:var(--text3);text-decoration:line-through}
+.check-badge{font-size:10px;padding:2px 6px;border-radius:6px;font-weight:600;margin-left:6px;vertical-align:middle}
+.badge-caregiver{background:rgba(212,131,10,0.2);color:#e8931a}
+.badge-urgent{background:rgba(192,57,43,0.2);color:#e74c3c}
+
+/* FLUID TRACKER */
+.fluid-goal{font-size:12px;color:var(--text2);margin-bottom:10px}
+.fluid-progress{height:12px;background:var(--surface3);border-radius:6px;overflow:hidden;margin-bottom:12px}
+.fluid-bar{height:100%;border-radius:6px;background:linear-gradient(90deg,#1a7fd4,#4db8ff);transition:width 0.5s ease}
+.fluid-count{font-size:28px;font-weight:800;color:#4db8ff;text-align:center;margin:8px 0}
+.fluid-oz{font-size:13px;color:var(--text2);text-align:center;margin-bottom:12px}
+.fluid-btns{display:flex;gap:8px;flex-wrap:wrap}
+.fluid-btn{flex:1;min-width:70px;padding:10px 6px;border-radius:10px;background:var(--surface2);color:var(--text);font-size:12px;font-weight:600;border:1.5px solid var(--border);text-align:center;transition:all 0.2s}
+.fluid-btn:active{transform:scale(0.96)}
+.fluid-log{margin-top:10px;max-height:120px;overflow-y:auto}
+.fluid-entry{display:flex;align-items:center;justify-content:space-between;padding:5px 0;font-size:12px;border-bottom:1px solid rgba(255,255,255,0.04)}
+.fluid-entry-del{color:var(--text3);font-size:14px;cursor:pointer;padding:0 4px}
+
+/* PAIN TRACKER */
+.pain-row{margin-bottom:12px}
+.pain-label{font-size:12px;color:var(--text2);margin-bottom:6px;font-weight:600}
+.pain-scale{display:flex;gap:4px}
+.pain-btn{flex:1;height:36px;border-radius:8px;background:var(--surface2);color:var(--text3);font-size:13px;font-weight:700;border:1.5px solid var(--border);transition:all 0.15s}
+.pain-btn.selected{color:#fff;border-color:transparent;transform:scale(1.05)}
+
+/* MOOD TRACKER */
+.mood-row{display:flex;gap:8px;justify-content:space-between}
+.mood-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:10px;background:var(--surface2);border:2px solid var(--border);transition:all 0.2s;cursor:pointer}
+.mood-btn.selected{border-color:var(--accent);background:rgba(124,92,191,0.15)}
+.mood-emoji{font-size:22px}
+.mood-text{font-size:9px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.3px}
+
+/* TEMPERATURE */
+.temp-row{display:flex;gap:10px;margin-bottom:8px}
+.temp-input-wrap{flex:1}
+.temp-label{font-size:11px;color:var(--text2);margin-bottom:4px;font-weight:600}
+.temp-input{width:100%;padding:10px 12px;border-radius:10px;background:var(--surface2);border:1.5px solid var(--border);color:var(--text);font-size:18px;font-weight:700;text-align:center}
+.temp-input:focus{border-color:var(--accent)}
+.temp-status{font-size:12px;padding:4px 10px;border-radius:8px;display:inline-block;margin-top:4px}
+.temp-normal{background:rgba(39,174,96,0.15);color:#2ecc71}
+.temp-low-warn{background:rgba(212,131,10,0.15);color:#f39c12}
+.temp-warn{background:rgba(192,57,43,0.15);color:#e74c3c}
+
+/* MEDICATION */
+.med-item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:var(--surface2);margin-bottom:8px;border:1.5px solid var(--border)}
+.med-item.taken{opacity:0.55}
+.med-icon{font-size:20px;flex-shrink:0}
+.med-info{flex:1}
+.med-name{font-size:13px;font-weight:700;color:var(--text)}
+.med-dose{font-size:11px;color:var(--text2)}
+.med-time{font-size:11px;color:var(--accent2)}
+.med-check{width:26px;height:26px;border-radius:8px;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;background:transparent;transition:all 0.2s;font-size:14px}
+.med-check.taken{background:var(--safe);border-color:var(--safe);color:white}
+.alarm-bell{font-size:16px;cursor:pointer;opacity:0.7;transition:opacity 0.2s}
+.alarm-bell:hover{opacity:1}
+.alarm-bell.active{color:#f1c40f}
+
+/* FOOD LOG */
+.food-input-row{display:flex;gap:8px;margin-bottom:8px}
+.food-input{flex:1;padding:10px 12px;border-radius:10px;background:var(--surface2);border:1.5px solid var(--border);color:var(--text);font-size:14px}
+.food-input:focus{border-color:var(--accent)}
+.food-add-btn{padding:10px 16px;border-radius:10px;background:var(--accent);color:#fff;font-size:13px;font-weight:700}
+.food-entry{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:8px;background:var(--surface2);margin-bottom:6px;font-size:13px}
+.food-del{color:var(--text3);cursor:pointer;font-size:16px;padding:0 4px}
+
+/* NOTES */
+.notes-area{width:100%;min-height:100px;padding:12px;border-radius:10px;background:var(--surface2);border:1.5px solid var(--border);color:var(--text);font-size:14px;line-height:1.5;resize:vertical}
+.notes-area:focus{border-color:var(--accent)}
+
+/* SLEEP (deemphasized) */
+.sleep-wrap{display:flex;gap:10px;align-items:center}
+.sleep-input{width:80px;padding:8px;border-radius:8px;background:var(--surface2);border:1.5px solid var(--border);color:var(--text);font-size:16px;text-align:center}
+.sleep-select{flex:1;padding:8px 12px;border-radius:8px;background:var(--surface2);border:1.5px solid var(--border);color:var(--text);font-size:13px;appearance:none;-webkit-appearance:none}
+
+/* ACTIVITY RESTRICTIONS */
+.restriction-item{display:flex;align-items:flex-start;gap:8px;padding:6px 0;font-size:13px;line-height:1.4}
+.restriction-item.no::before{content:'❌';flex-shrink:0}
+.restriction-item.yes::before{content:'✅';flex-shrink:0}
+.restriction-item.warn::before{content:'⚠️';flex-shrink:0}
+
+/* MINI CALENDAR */
+.mini-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;padding:4px 0}
+.cal-day{height:32px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:700;cursor:pointer;border:1.5px solid transparent;transition:all 0.15s;position:relative}
+.cal-day .cal-num{line-height:1;font-size:11px}
+.cal-day .cal-date{font-size:8px;opacity:0.7;line-height:1}
+.cal-day.active-day{border-color:white;box-shadow:0 0 0 2px rgba(255,255,255,0.3)}
+.cal-day.preop-day{background:var(--surface2);color:var(--text3)}
+.cal-day.phase-1{background:rgba(30,58,95,0.8);color:#7eb8f5}
+.cal-day.phase-2{background:rgba(139,0,0,0.8);color:#ff9999}
+.cal-day.phase-3{background:rgba(196,92,0,0.8);color:#ffcc80}
+.cal-day.phase-4{background:rgba(139,112,0,0.8);color:#fff176}
+.cal-day.phase-5{background:rgba(26,92,42,0.8);color:#a5d6a7}
+.cal-day.phase-6{background:rgba(74,74,74,0.8);color:#e0e0e0}
+
+/* CALENDAR LEGEND */
+.cal-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.leg-item{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text2)}
+.leg-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+
+/* EMERGENCY FAB */
+#emergency-fab{position:fixed;bottom:80px;right:16px;z-index:100;width:52px;height:52px;border-radius:50%;background:var(--danger);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(192,57,43,0.5);transition:all 0.2s;border:3px solid rgba(255,255,255,0.2)}
+#emergency-fab:active{transform:scale(0.92)}
+
+/* BOTTOM NAV */
+#bottom-nav{position:relative;z-index:10;display:flex;background:rgba(0,0,0,0.6);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,0.08);padding:8px 0 max(8px, env(safe-area-inset-bottom))}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--text3);font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;cursor:pointer;padding:4px 0;transition:color 0.2s;background:none}
+.nav-item .nav-icon{font-size:20px;line-height:1}
+.nav-item.active{color:var(--accent2)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.modal-sheet{background:var(--surface);border-radius:24px 24px 0 0;width:100%;max-width:600px;max-height:85vh;overflow-y:auto;padding:20px;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px}
+.modal-title{font-size:18px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.modal-close{margin-left:auto;background:var(--surface2);border:none;color:var(--text);width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+/* EMERGENCY CONTENT */
+.emergency-section{margin-bottom:16px}
+.emergency-title{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;padding:6px 10px;border-radius:8px}
+.emergency-title.er{background:rgba(192,57,43,0.2);color:#e74c3c}
+.emergency-title.call{background:rgba(212,131,10,0.2);color:#f39c12}
+.emergency-title.normal{background:rgba(39,174,96,0.2);color:#2ecc71}
+.emergency-item{font-size:13px;padding:5px 0 5px 8px;border-left:3px solid;margin-bottom:4px;line-height:1.4}
+.emergency-item.er{border-color:#e74c3c;color:var(--text)}
+.emergency-item.call{border-color:#f39c12;color:var(--text)}
+.emergency-item.normal{border-color:#2ecc71;color:var(--text2)}
+
+/* CONTACTS */
+.contact-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.contact-icon{font-size:24px;flex-shrink:0}
+.contact-info{flex:1}
+.contact-name{font-size:14px;font-weight:700}
+.contact-number{font-size:13px;color:var(--accent2)}
+.contact-desc{font-size:11px;color:var(--text2)}
+.call-btn{padding:8px 16px;border-radius:20px;background:var(--safe);color:#fff;font-size:12px;font-weight:700}
+
+/* SECTION TABS */
+.section-tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.section-tabs::-webkit-scrollbar{display:none}
+.section-tab{flex-shrink:0;padding:7px 14px;border-radius:20px;background:var(--surface2);color:var(--text3);font-size:12px;font-weight:600;border:1.5px solid var(--border);cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.section-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* SECTION CONTENT */
+.section-content{display:none}
+.section-content.active{display:block}
+
+/* PRE-OP ALERT */
+.preop-alert{background:linear-gradient(135deg,rgba(212,131,10,0.2),rgba(192,57,43,0.1));border:1.5px solid rgba(212,131,10,0.4);border-radius:var(--radius);padding:16px;margin-bottom:12px;text-align:center}
+.preop-alert-title{font-size:15px;font-weight:800;color:#f39c12;margin-bottom:4px}
+.preop-alert-sub{font-size:12px;color:var(--text2)}
+
+/* ALARM OVERLAY */
+#alarm-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:300;display:none;align-items:center;justify-content:center}
+#alarm-overlay.show{display:flex}
+.alarm-box{background:var(--surface);border-radius:24px;padding:32px;text-align:center;max-width:320px;width:90%;animation:alarmPulse 0.5s ease-in-out infinite alternate}
+@keyframes alarmPulse{from{box-shadow:0 0 20px rgba(192,57,43,0.3)}to{box-shadow:0 0 40px rgba(192,57,43,0.7)}}
+.alarm-emoji{font-size:48px;margin-bottom:12px}
+.alarm-title{font-size:20px;font-weight:800;margin-bottom:6px}
+.alarm-sub{font-size:14px;color:var(--text2);margin-bottom:20px}
+.alarm-dismiss{width:100%;padding:14px;border-radius:14px;background:var(--accent);color:#fff;font-size:16px;font-weight:700}
+
+/* PROGRESS RING */
+.ring-wrap{position:relative;width:70px;height:70px;flex-shrink:0}
+.ring-svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--surface3);stroke-width:6}
+.ring-fill{fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset 0.6s ease}
+.ring-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800}
+
+/* RESPONSIVE */
+@media(min-width:600px){
+  #main{padding:20px;padding-bottom:80px}
+  .score-row{justify-content:center}
+  .score-card{max-width:140px}
+  .modal-sheet{border-radius:24px;margin:auto;max-height:80vh}
+  .modal-overlay{align-items:center}
+}
+
+/* SCROLL SECTION FIX */
+.tabs-section{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.hidden{display:none!important}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.pill-day{background:rgba(124,92,191,0.2);color:var(--accent2)}
+.separator{height:1px;background:var(--border);margin:8px 0}
+</style>
+</head>
+<body>
+<div id="app-wrap">
+  <div id="day-bg"></div>
+  <div id="header">
+    <div class="header-top">
+      <div class="header-title">
+        <span class="horse-logo">🐴</span>
+        <div>
+          <div class="title-text">India's Recovery</div>
+          <div class="title-sub" id="header-sub">Loading...</div>
+        </div>
+      </div>
+      <div class="header-controls">
+        <button class="toggle-btn patient" id="view-toggle" onclick="toggleView()">
+          <span id="view-icon">🌸</span><span id="view-label">India</span>
+        </button>
+        <button class="mode-btn" id="mode-btn" onclick="toggleMode()">🌙</button>
+      </div>
+    </div>
+    <div class="phase-strip">
+      <span class="phase-badge" id="phase-badge"><span class="phase-dot" id="phase-dot"></span><span id="phase-name">Loading</span></span>
+      <span class="day-info" id="day-date-label"></span>
+    </div>
+  </div>
+
+  <div id="day-nav" role="navigation" aria-label="Day selector"></div>
+
+  <div id="main">
+    <div id="page-today" class="section-content active">
+      <div id="motive-card" class="card motive-card"></div>
+      <div id="score-row" class="score-row"></div>
+      <div class="section-tabs" id="section-tabs">
+        <button class="section-tab active" onclick="showSection('checklist',this)">✅ Checklist</button>
+        <button class="section-tab" onclick="showSection('trackers',this)">📊 Track</button>
+        <button class="section-tab" onclick="showSection('meds',this)">💊 Meds</button>
+        <button class="section-tab" onclick="showSection('food',this)">🍽 Food</button>
+        <button class="section-tab" onclick="showSection('notes',this)">📝 Notes</button>
+        <button class="section-tab" onclick="showSection('activity',this)">🏃 Activity</button>
+      </div>
+      <div id="section-checklist" class="section-content active">
+        <div class="card" id="checklist-card"></div>
+      </div>
+      <div id="section-trackers" class="section-content">
+        <div class="card" id="fluid-card"></div>
+        <div class="card" id="pain-card"></div>
+        <div class="card" id="mood-card"></div>
+        <div class="card" id="temp-card"></div>
+        <div class="card" id="sleep-card" style="opacity:0.7"></div>
+      </div>
+      <div id="section-meds" class="section-content">
+        <div class="card" id="meds-card"></div>
+      </div>
+      <div id="section-food" class="section-content">
+        <div class="card" id="food-card"></div>
+      </div>
+      <div id="section-notes" class="section-content">
+        <div class="card" id="notes-card"></div>
+      </div>
+      <div id="section-activity" class="section-content">
+        <div class="card" id="activity-card"></div>
+      </div>
+    </div>
+    <div id="page-calendar" class="section-content">
+      <div class="card" id="calendar-card"></div>
+    </div>
+    <div id="page-contacts" class="section-content">
+      <div class="card" id="contacts-card"></div>
+    </div>
+  </div>
+
+  <button id="emergency-fab" onclick="openModal('emergency')">🚨</button>
+
+  <nav id="bottom-nav">
+    <button class="nav-item active" id="nav-today" onclick="showPage('today',this)"><span class="nav-icon">🏠</span>Today</button>
+    <button class="nav-item" id="nav-calendar" onclick="showPage('calendar',this)"><span class="nav-icon">📅</span>Calendar</button>
+    <button class="nav-item" id="nav-contacts" onclick="showPage('contacts',this)"><span class="nav-icon">📞</span>Contacts</button>
+  </nav>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay hidden" id="modal-emergency" onclick="closeModal('emergency')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🚨 Emergency Guide <button class="modal-close" onclick="closeModal('emergency')">✕</button></div>
+    <div class="emergency-section">
+      <div class="emergency-title er">🆘 GO TO ER IMMEDIATELY</div>
+      <div class="emergency-item er">Any bright red blood from mouth or throat</div>
+      <div class="emergency-item er">Vomiting blood (red, brown, or black)</div>
+      <div class="emergency-item er">Difficulty breathing or shortness of breath</div>
+      <div class="emergency-item er">Uncontrolled bleeding — more than a teaspoon</div>
+      <div class="emergency-item er">Chest pain</div>
+      <div class="emergency-item er">High fever not responding to Tylenol</div>
+    </div>
+    <div class="emergency-section">
+      <div class="emergency-title call">📞 CALL THE DOCTOR</div>
+      <div class="emergency-item call">Fever above 100°F (38°C) lasting more than 48 hours</div>
+      <div class="emergency-item call">No urination for 8+ hours (dehydration)</div>
+      <div class="emergency-item call">Pain not controlled by prescribed medications</div>
+      <div class="emergency-item call">Unable to swallow any fluids for several hours</div>
+      <div class="emergency-item call">Severe ear pain not relieved by warm compress</div>
+      <div class="emergency-item call">Worsening swelling after Day 5</div>
+    </div>
+    <div class="emergency-section">
+      <div class="emergency-title normal">✅ NORMAL — NOT AN EMERGENCY</div>
+      <div class="emergency-item normal">White/gray scabs in throat (days 5–14) — normal healing</div>
+      <div class="emergency-item normal">Bad breath — caused by scabs, completely normal</div>
+      <div class="emergency-item normal">Ear pain days 5–7 — referred pain, use warm compress</div>
+      <div class="emergency-item normal">Low-grade fever under 100°F in first 48 hours</div>
+      <div class="emergency-item normal">Snoring or nasal voice after adenoidectomy — temporary</div>
+      <div class="emergency-item normal">Pain that varies day to day, spikes around days 3–5 and 7–10</div>
+    </div>
+    <div style="background:rgba(192,57,43,0.1);border-radius:12px;padding:14px;margin-top:8px">
+      <div style="font-size:13px;font-weight:700;color:#e74c3c;margin-bottom:4px">⚠️ BLEEDING RISK WINDOWS</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.5">Highest risk periods: First 24 hours after surgery, and again Days 7–10 when scabs shed. Bleeding risk persists until Day 14.</div>
+    </div>
+  </div>
+</div>
+
+<div id="alarm-overlay">
+  <div class="alarm-box">
+    <div class="alarm-emoji">💊</div>
+    <div class="alarm-title" id="alarm-title">Medication Time!</div>
+    <div class="alarm-sub" id="alarm-sub">Time to take your medication</div>
+    <button class="alarm-dismiss" onclick="dismissAlarm()">Dismiss</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const SURGERY_DATE = new Date(2026, 5, 3); // June 3 2026
+const PRE_OP_COUNT = 5; // May 29–June 2
+const POST_OP_COUNT = 30;
+const DAILY_FLUID_GOAL = 64; // oz
+
+// Day index: -5..-1 = pre-op, 0..29 = post-op Day 1–30
+function dayIndexToDate(idx) {
+  const d = new Date(SURGERY_DATE);
+  d.setDate(d.getDate() + idx);
+  return d;
+}
+function dateToIndex(d) {
+  const ms = d.setHours(0,0,0,0) - new Date(SURGERY_DATE).setHours(0,0,0,0);
+  return Math.round(ms / 86400000);
+}
+
+const PHASES = [
+  { id:0, name:"Pre-Op Prep", color:"#5a5040", dot:"#c9a84c", days:[], css:"preop-day" },
+  { id:1, name:"Immediate Recovery", color:"#1e3a5f", dot:"#5b9bd5", days:[1,2], css:"phase-1" },
+  { id:2, name:"Peak Pain", color:"#6b0f0f", dot:"#e05555", days:[3,4,5], css:"phase-2" },
+  { id:3, name:"Scab & High Risk", color:"#7a3500", dot:"#f09040", days:[6,7,8,9,10], css:"phase-3" },
+  { id:4, name:"Healing", color:"#5c4a00", dot:"#e8c840", days:[11,12,13,14], css:"phase-4" },
+  { id:5, name:"Return to Normal", color:"#1a5020", dot:"#55b870", days:[15,16,17,18,19,20,21], css:"phase-5" },
+  { id:6, name:"Full Recovery", color:"#303040", dot:"#b0b0c0", days:[22,23,24,25,26,27,28,29,30], css:"phase-6" }
+];
+
+function getPhase(dayNum) {
+  if (dayNum < 1) return PHASES[0];
+  for (let i=1;i<PHASES.length;i++) if (PHASES[i].days.includes(dayNum)) return PHASES[i];
+  return PHASES[6];
+}
+
+const THEMES = [
+  // Pre-op -5 to -1
+  {name:"Quiet Before",grad:"linear-gradient(135deg,#1a1428 0%,#2d2440 50%,#1a1020 100%)"},
+  {name:"Still Waters",grad:"linear-gradient(135deg,#0f1a2a 0%,#1e3048 50%,#0d1520 100%)"},
+  {name:"Last Light",grad:"linear-gradient(135deg,#1e1428 0%,#3a2040 50%,#1a1020 100%)"},
+  {name:"Before Dawn",grad:"linear-gradient(135deg,#0d1a1a 0%,#1a3030 50%,#0d1020 100%)"},
+  {name:"Night Watch",grad:"linear-gradient(135deg,#14100a 0%,#2a2010 50%,#0f0d08 100%)"},
+  // Post-op Day 1–30
+  {name:"Midnight Stable",grad:"linear-gradient(135deg,#050d1a 0%,#0f2040 50%,#071428 100%)"},
+  {name:"Blue Hour",grad:"linear-gradient(135deg,#070e1c 0%,#122040 50%,#0a1830 100%)"},
+  {name:"Storm Warning",grad:"linear-gradient(135deg,#1a0505 0%,#3d0f0f 50%,#1a0808 100%)"},
+  {name:"Crimson Dusk",grad:"linear-gradient(135deg,#1a0808 0%,#3a1010 50%,#200a0a 100%)"},
+  {name:"Red Horizon",grad:"linear-gradient(135deg,#160606 0%,#320c0c 50%,#1a0808 100%)"},
+  {name:"Ember Night",grad:"linear-gradient(135deg,#1a0c04 0%,#3d2008 50%,#1a1004 100%)"},
+  {name:"Copper Dusk",grad:"linear-gradient(135deg,#1a0e04 0%,#402008 50%,#1a1006 100%)"},
+  {name:"Amber Storm",grad:"linear-gradient(135deg,#1a1004 0%,#3d2c08 50%,#14100a 100%)"},
+  {name:"Rust & Shadow",grad:"linear-gradient(135deg,#180e04 0%,#3a2408 50%,#180e04 100%)"},
+  {name:"Bronze Twilight",grad:"linear-gradient(135deg,#160e02 0%,#382206 50%,#160c04 100%)"},
+  {name:"Dark Harvest",grad:"linear-gradient(135deg,#12100a 0%,#2e2c10 50%,#181610 100%)"},
+  {name:"Golden Ache",grad:"linear-gradient(135deg,#141006 0%,#2e2a0a 50%,#181408 100%)"},
+  {name:"Old Gold",grad:"linear-gradient(135deg,#181408 0%,#2a280c 50%,#181408 100%)"},
+  {name:"Harvest Moon",grad:"linear-gradient(135deg,#181606 0%,#302e0c 50%,#1a1808 100%)"},
+  {name:"Dawn Breaking",grad:"linear-gradient(135deg,#141810 0%,#1e3020 50%,#101808 100%)"},
+  {name:"Open Pasture",grad:"linear-gradient(135deg,#0c1a10 0%,#183020 50%,#0e1a0e 100%)"},
+  {name:"Forest Breath",grad:"linear-gradient(135deg,#081610 0%,#14281c 50%,#0a1810 100%)"},
+  {name:"Green Fields",grad:"linear-gradient(135deg,#081812 0%,#162a1e 50%,#0c1a14 100%)"},
+  {name:"Sage & Mist",grad:"linear-gradient(135deg,#0a1a12 0%,#163020 50%,#0c1c14 100%)"},
+  {name:"River Bend",grad:"linear-gradient(135deg,#0a1814 0%,#142c22 50%,#0c1e16 100%)"},
+  {name:"Emerald Night",grad:"linear-gradient(135deg,#081614 0%,#12281e 50%,#0a1a16 100%)"},
+  {name:"Silver Lining",grad:"linear-gradient(135deg,#141416 0%,#202030 50%,#141420 100%)"},
+  {name:"Pewter Sky",grad:"linear-gradient(135deg,#101018 0%,#1c1c2a 50%,#121220 100%)"},
+  {name:"Gunmetal",grad:"linear-gradient(135deg,#0e0e16 0%,#181828 50%,#0e0e1e 100%)"},
+  {name:"Iron Dawn",grad:"linear-gradient(135deg,#0c0c14 0%,#161624 50%,#0c0c1c 100%)"},
+  {name:"Steel & Stars",grad:"linear-gradient(135deg,#0a0a12 0%,#14142a 50%,#0a0a1e 100%)"},
+  {name:"Chrome Dusk",grad:"linear-gradient(135deg,#0a0a14 0%,#12122a 50%,#08081e 100%)"},
+  {name:"Midnight Silver",grad:"linear-gradient(135deg,#08081a 0%,#101028 50%,#08081e 100%)"},
+  {name:"Pearl Night",grad:"linear-gradient(135deg,#090916 0%,#111126 50%,#09091e 100%)"},
+  {name:"Final Chapter",grad:"linear-gradient(135deg,#080812 0%,#141428 60%,#0a1a28 100%)"},
+];
+
+const MESSAGES = [
+  // Pre-op -5 to -1
+  {text:"Every great ride begins with careful preparation. You've got this, India. 🌙",sub:"Surgery in 5 days"},
+  {text:"Olyvia will be waiting for you, and so will everything you love. Rest up.",sub:"Surgery in 4 days"},
+  {text:"The strongest riders know when to rest. Your comeback starts with this choice.",sub:"Surgery in 3 days"},
+  {text:"You're about to do something brave. That's very you.",sub:"Surgery in 2 days"},
+  {text:"Tomorrow you ride through this. Olyvia believes in you. Delaware State is waiting. 🐴",sub:"Surgery tomorrow"},
+  // Post-op Day 1–30
+  {text:"Day one. The hardest step is already done. You showed up. That's courage.",sub:"Rest today. Sip often. You're doing great."},
+  {text:"Two days in. Sleep, sip, breathe. Olyvia's fields will be waiting when you're healed.",sub:"Rest is doing the work right now."},
+  {text:"The next few days may feel hard. That's normal — and temporary. You're tougher than this.",sub:"Pain peaks here. Stay ahead of it with your meds."},
+  {text:"Even on the hardest days, healing is happening beneath the surface. Trust the process.",sub:"Day 4. Keep drinking fluids."},
+  {text:"You've survived every hard day so far — 100% track record. Today is no different.",sub:"Stay hydrated. Soft foods only."},
+  {text:"Day 6. The worst is beginning to pass. One sip, one breath, one hour at a time.",sub:"Scabs forming — this is healing."},
+  {text:"One week in. You are one week closer to being back in the saddle with Olyvia. 🐴",sub:"Watch closely this week — scabs are shedding."},
+  {text:"Healing isn't always visible from the outside, but it's happening. You're doing beautifully.",sub:"Day 8. Stay careful — scabs still present."},
+  {text:"You've made it through the hardest stretch. Delaware State is exactly one year away.",sub:"Keep hydrating. Pain should begin easing."},
+  {text:"Day 10. Double digits. The toughest phase is nearly behind you. Look how far you've come.",sub:"Scabs almost gone. Keep taking it easy."},
+  {text:"Day 11. The horizon is clearing. Energy returning. Olyvia can feel it too.",sub:"Healing accelerating. Stay on soft foods."},
+  {text:"You are halfway through. And you are STILL HERE — strong, recovering, unstoppable.",sub:"Day 12. Light is getting brighter."},
+  {text:"Thirteen days strong. Every horse runs faster after they've rested. 🐴",sub:"A few more days of care and you're free."},
+  {text:"Day 14. Two weeks. Scabs gone. The bleeding risk has passed. You made it through.",sub:"You are healing beautifully, India."},
+  {text:"Day 15. You've earned every step of this recovery. Now watch how fast you come back.",sub:"Light activity is back. Take it slow at first."},
+  {text:"A gray Arabian named Olyvia is out there waiting for exactly this version of you.",sub:"Day 16. You're nearly there."},
+  {text:"Day 17. Three weeks from today you'll be stronger than before. That's worth everything.",sub:"Keep building back. You're doing amazing."},
+  {text:"Delaware State. September 2027. Can you picture it? This recovery is the first step.",sub:"Day 18. So close to full health."},
+  {text:"Day 19. You're in the home stretch. The hardest chapter of this story is written.",sub:"Nearly there. Slow and steady."},
+  {text:"Twenty days in. The version of you that comes out the other side is even stronger.",sub:"Day 20. Proud of you, India."},
+  {text:"Day 21 — three full weeks. Normal diet resumes today. That's a real milestone. 🎉",sub:"Celebrate with something soft and delicious."},
+  {text:"Twenty-two days. You could be back in the saddle soon. Olyvia is ready when you are.",sub:"Day 22. Check with your doctor before riding."},
+  {text:"Day 23. Most people wouldn't even know you'd been through surgery. You wore it with grace.",sub:"Keep taking care of yourself."},
+  {text:"Twenty-four days strong. Sam and Karen have been here every step. You're so loved.",sub:"Day 24. You've done something remarkable."},
+  {text:"Day 25. Delaware State in one year. Olyvia in the pasture. Everything is ahead of you.",sub:"You are going to do great things."},
+  {text:"Twenty-six days. You are the definition of resilience. 🐴",sub:"Day 26."},
+  {text:"Almost there. Everything you healed through was worth it.",sub:"Day 27. The finish line is right ahead."},
+  {text:"Day 28. Two more days and you will have completed your full recovery. Look at you go.",sub:""},
+  {text:"Day 29. Tomorrow is the last day. You navigated this entire recovery with grace.",sub:""},
+  {text:"🎉 Day 30. You did it, India. 30 days of courage, patience, and healing. Olyvia's waiting. Delaware State is coming. The best is yet ahead.",sub:"You are fully recovered. Go live your life."},
+];
+
+// CHECKLISTS by phase (patient / caregiver)
+const CHECKLISTS = {
+  preop: {
+    patient: [
+      {id:"preop_1",text:"STOP ibuprofen, Advil, Motrin, Aleve",urgent:true},
+      {id:"preop_2",text:"STOP aspirin and aspirin-containing products",urgent:true},
+      {id:"preop_3",text:"No vaping or e-cigarettes",urgent:true},
+      {id:"preop_4",text:"No alcohol",urgent:true},
+      {id:"preop_5",text:"No herbal supplements or homeopathic treatments"},
+      {id:"preop_6",text:"Stay well hydrated — drink plenty of water"},
+      {id:"preop_7",text:"Get plenty of rest before surgery"},
+      {id:"preop_8",text:"Eat a normal, healthy diet while you can"},
+    ],
+    caregiver: [
+      {id:"preop_c1",text:"Stock recovery supplies: popsicles, Jell-O, applesauce, broth, soft foods",caregiver:true},
+      {id:"preop_c2",text:"Fill all prescriptions in advance",caregiver:true},
+      {id:"preop_c3",text:"Set up a comfortable, quiet recovery area at home",caregiver:true},
+      {id:"preop_c4",text:"Have a humidifier ready",caregiver:true},
+      {id:"preop_c5",text:"Have an ice pack or zip-lock bag ready for neck compress",caregiver:true},
+      {id:"preop_c6",text:"Arrange transportation for surgery day",caregiver:true},
+      {id:"preop_c7",text:"Confirm surgery date and arrival time with surgical center",caregiver:true},
+    ]
+  },
+  // Surgery eve (-1)
+  surgeve: {
+    patient: [
+      {id:"eve_1",text:"NOTHING to eat or drink after midnight tonight",urgent:true},
+      {id:"eve_2",text:"Shower tonight if possible — this may be easier than post-op"},
+      {id:"eve_3",text:"Set out comfortable recovery clothes to wear home"},
+      {id:"eve_4",text:"Charge all devices for tomorrow"},
+      {id:"eve_5",text:"Try to get a full night of sleep"},
+    ],
+    caregiver: [
+      {id:"eve_c1",text:"Confirm nothing to eat/drink after midnight",caregiver:true,urgent:true},
+      {id:"eve_c2",text:"Set alarm — leave for surgical center 1 hour before surgery time",caregiver:true},
+      {id:"eve_c3",text:"Bring photo ID, insurance card, and any paperwork",caregiver:true},
+      {id:"eve_c4",text:"Recovery area is set up and ready at home",caregiver:true},
+      {id:"eve_c5",text:"Medications are filled and at home",caregiver:true},
+    ]
+  },
+  phase1: { // Days 1-2
+    patient: [
+      {id:"p1_1",text:"Take morning medication on schedule 💊"},
+      {id:"p1_2",text:"Take afternoon medication on schedule 💊"},
+      {id:"p1_3",text:"Take evening medication on schedule 💊"},
+      {id:"p1_4",text:"Log morning pain level (in Track tab)"},
+      {id:"p1_5",text:"Log afternoon pain level"},
+      {id:"p1_6",text:"Log evening pain level"},
+      {id:"p1_7",text:"Drink fluids — sip every 15–20 minutes"},
+      {id:"p1_8",text:"Log mood (in Track tab)"},
+      {id:"p1_9",text:"Take morning temperature"},
+      {id:"p1_10",text:"Take evening temperature"},
+      {id:"p1_11",text:"Ice pack on neck (15 min on, 15 min off)"},
+      {id:"p1_12",text:"Humidifier on tonight 💨"},
+      {id:"p1_13",text:"Rest — no physical activity today"},
+    ],
+    caregiver: [
+      {id:"p1_c1",text:"Administer morning medication — DO NOT skip doses",caregiver:true,urgent:true},
+      {id:"p1_c2",text:"Administer afternoon medication on schedule",caregiver:true},
+      {id:"p1_c3",text:"Administer evening medication on schedule",caregiver:true},
+      {id:"p1_c4",text:"Monitor for nausea/vomiting from anesthesia",caregiver:true},
+      {id:"p1_c5",text:"Encourage fluid sips every 15 minutes",caregiver:true,urgent:true},
+      {id:"p1_c6",text:"Check throat — any bright red blood? If yes, go to ER",caregiver:true,urgent:true},
+      {id:"p1_c7",text:"Ice pack therapy (15 min on/15 min off)",caregiver:true},
+      {id:"p1_c8",text:"Ensure humidifier is running",caregiver:true},
+      {id:"p1_c9",text:"Take morning temperature and log it",caregiver:true},
+      {id:"p1_c10",text:"Take evening temperature and log it",caregiver:true},
+      {id:"p1_c11",text:"Do NOT leave India alone today",caregiver:true},
+      {id:"p1_c12",text:"Keep environment calm and quiet",caregiver:true},
+    ]
+  },
+  phase2: { // Days 3-5
+    patient: [
+      {id:"p2_1",text:"Take morning medication — pain may spike today, stay ahead of it 💊",urgent:true},
+      {id:"p2_2",text:"Take afternoon medication on schedule 💊"},
+      {id:"p2_3",text:"Take evening medication on schedule 💊"},
+      {id:"p2_4",text:"Log morning pain level (days 3–5 are often the hardest — this is normal)"},
+      {id:"p2_5",text:"Log afternoon pain level"},
+      {id:"p2_6",text:"Log evening pain level"},
+      {id:"p2_7",text:"Drink fluids — at least one sip every 15 minutes"},
+      {id:"p2_8",text:"Log mood"},
+      {id:"p2_9",text:"Morning temperature"},
+      {id:"p2_10",text:"Evening temperature"},
+      {id:"p2_11",text:"Warm compress on ear if ear pain is present"},
+      {id:"p2_12",text:"Rest — no physical activity"},
+      {id:"p2_13",text:"Soft foods only — log what you ate"},
+    ],
+    caregiver: [
+      {id:"p2_c1",text:"Medications on STRICT schedule — do not wait for pain to spike",caregiver:true,urgent:true},
+      {id:"p2_c2",text:"Aggressively encourage fluid intake — sip every 15 minutes",caregiver:true,urgent:true},
+      {id:"p2_c3",text:"Watch for scab formation (white coating in throat — completely normal)",caregiver:true},
+      {id:"p2_c4",text:"Ear pain may begin — warm towel on ear provides relief",caregiver:true},
+      {id:"p2_c5",text:"Check throat — any bright red blood? If yes, go to ER immediately",caregiver:true,urgent:true},
+      {id:"p2_c6",text:"Morning temperature",caregiver:true},
+      {id:"p2_c7",text:"Evening temperature",caregiver:true},
+      {id:"p2_c8",text:"Do not leave India alone",caregiver:true},
+      {id:"p2_c9",text:"Log caregiver notes"},
+    ]
+  },
+  phase3: { // Days 6-10
+    patient: [
+      {id:"p3_1",text:"Morning medication 💊"},
+      {id:"p3_2",text:"Afternoon medication 💊"},
+      {id:"p3_3",text:"Evening medication 💊"},
+      {id:"p3_4",text:"Morning pain level"},
+      {id:"p3_5",text:"Afternoon pain level"},
+      {id:"p3_6",text:"Evening pain level"},
+      {id:"p3_7",text:"Drink fluids — every hour while awake",urgent:true},
+      {id:"p3_8",text:"Log mood"},
+      {id:"p3_9",text:"Morning temperature"},
+      {id:"p3_10",text:"Evening temperature"},
+      {id:"p3_11",text:"⚠️ BLEEDING CHECK: Any bright red blood in mouth? → Tell caregiver immediately",urgent:true},
+      {id:"p3_12",text:"Soft foods only — log meals"},
+      {id:"p3_13",text:"Throat appearance: White scabs are normal — do NOT try to remove them"},
+      {id:"p3_14",text:"Warm compress for ear pain if needed"},
+    ],
+    caregiver: [
+      {id:"p3_c1",text:"⚠️ BLEEDING WATCH — this is the highest risk window (Days 7–10)",caregiver:true,urgent:true},
+      {id:"p3_c2",text:"Check throat for bright red blood — morning, afternoon, evening",caregiver:true,urgent:true},
+      {id:"p3_c3",text:"Medications on schedule",caregiver:true},
+      {id:"p3_c4",text:"Aggressively encourage fluids — dehydration is real risk",caregiver:true,urgent:true},
+      {id:"p3_c5",text:"Morning temperature",caregiver:true},
+      {id:"p3_c6",text:"Evening temperature",caregiver:true},
+      {id:"p3_c7",text:"Scabs falling off is NORMAL — do not try to remove them",caregiver:true},
+      {id:"p3_c8",text:"India may feel a 'relapse' (pain spike) around Day 7 — this is normal",caregiver:true},
+      {id:"p3_c9",text:"Log any changes in throat appearance",caregiver:true},
+    ]
+  },
+  phase4: { // Days 11-14
+    patient: [
+      {id:"p4_1",text:"Medication as needed (pain should be decreasing) 💊"},
+      {id:"p4_2",text:"Log pain level — morning and evening"},
+      {id:"p4_3",text:"Fluid intake — keep drinking",urgent:true},
+      {id:"p4_4",text:"Log mood"},
+      {id:"p4_5",text:"Morning temperature"},
+      {id:"p4_6",text:"Evening temperature"},
+      {id:"p4_7",text:"Soft foods — start adding more variety if comfortable"},
+      {id:"p4_8",text:"Log meals"},
+      {id:"p4_9",text:"Light activity only — short walks inside are fine"},
+      {id:"p4_10",text:"NO gym, PE, sports, or riding yet"},
+    ],
+    caregiver: [
+      {id:"p4_c1",text:"Medications as needed — less frequent now",caregiver:true},
+      {id:"p4_c2",text:"Morning and evening temperature",caregiver:true},
+      {id:"p4_c3",text:"Monitor throat — scabs should be mostly gone",caregiver:true},
+      {id:"p4_c4",text:"Encourage fluids and expanding diet",caregiver:true},
+      {id:"p4_c5",text:"No sports or vigorous activity",caregiver:true},
+      {id:"p4_c6",text:"Confirm follow-up appointment with surgeon",caregiver:true},
+      {id:"p4_c7",text:"Log notes — how is India doing overall?"},
+    ]
+  },
+  phase5: { // Days 15-21
+    patient: [
+      {id:"p5_1",text:"Medication only if needed 💊"},
+      {id:"p5_2",text:"Daily pain/comfort check"},
+      {id:"p5_3",text:"Log mood"},
+      {id:"p5_4",text:"Daily temperature"},
+      {id:"p5_5",text:"Keep up fluids — hydration still matters"},
+      {id:"p5_6",text:"Diet expanding — log meals; soft/normal foods now ok"},
+      {id:"p5_7",text:"Light activity allowed — short walks, gentle movement"},
+      {id:"p5_8",text:"NO riding, contact sports, or vigorous activity yet"},
+      {id:"p5_9",text:"Add Delaware State to your vision board 🎓"},
+    ],
+    caregiver: [
+      {id:"p5_c1",text:"Medications as needed",caregiver:true},
+      {id:"p5_c2",text:"Monitor temperature",caregiver:true},
+      {id:"p5_c3",text:"Diet is expanding — soft and normal foods ok",caregiver:true},
+      {id:"p5_c4",text:"No vigorous activity, sports, or riding yet",caregiver:true},
+      {id:"p5_c5",text:"Confirm follow-up appointment has occurred",caregiver:true},
+    ]
+  },
+  phase6: { // Days 22-30
+    patient: [
+      {id:"p6_1",text:"Medication only if needed"},
+      {id:"p6_2",text:"Daily wellness check — how are you feeling?"},
+      {id:"p6_3",text:"Log mood"},
+      {id:"p6_4",text:"Normal diet resumed! Log meals 🎉"},
+      {id:"p6_5",text:"Resume activities as cleared by your doctor"},
+      {id:"p6_6",text:"Think about getting back with Olyvia — doctor clearance first 🐴"},
+      {id:"p6_7",text:"You made it. Journal your thoughts about this experience."},
+    ],
+    caregiver: [
+      {id:"p6_c1",text:"Normal life is resuming — monitor for any lingering issues",caregiver:true},
+      {id:"p6_c2",text:"Confirm doctor cleared India for all activities",caregiver:true},
+      {id:"p6_c3",text:"Celebrate India's recovery! 🎉",caregiver:true},
+    ]
+  }
+};
+
+const MED_SCHEDULE = {
+  phase1: [
+    {id:"m1_am",name:"Morning Medication",dose:"As prescribed",time:"8:00 AM",icon:"🌅"},
+    {id:"m1_noon",name:"Midday Medication",dose:"As prescribed",time:"12:00 PM",icon:"☀️"},
+    {id:"m1_pm",name:"Afternoon Medication",dose:"As prescribed",time:"4:00 PM",icon:"🌤"},
+    {id:"m1_eve",name:"Evening Medication",dose:"As prescribed",time:"8:00 PM",icon:"🌙"},
+  ],
+  phase2: [
+    {id:"m2_am",name:"Morning Medication",dose:"As prescribed — DO NOT skip",time:"8:00 AM",icon:"🌅"},
+    {id:"m2_noon",name:"Midday Medication",dose:"As prescribed",time:"12:00 PM",icon:"☀️"},
+    {id:"m2_pm",name:"Afternoon Medication",dose:"As prescribed",time:"4:00 PM",icon:"🌤"},
+    {id:"m2_eve",name:"Evening Medication",dose:"As prescribed",time:"8:00 PM",icon:"🌙"},
+  ],
+  phase3: [
+    {id:"m3_am",name:"Morning Medication",dose:"As prescribed",time:"8:00 AM",icon:"🌅"},
+    {id:"m3_pm",name:"Afternoon Medication",dose:"As prescribed",time:"2:00 PM",icon:"☀️"},
+    {id:"m3_eve",name:"Evening Medication",dose:"As prescribed",time:"8:00 PM",icon:"🌙"},
+  ],
+  phase4: [
+    {id:"m4_am",name:"Morning Medication",dose:"As needed",time:"8:00 AM",icon:"🌅"},
+    {id:"m4_eve",name:"Evening Medication",dose:"As needed",time:"8:00 PM",icon:"🌙"},
+  ],
+  phase5: [
+    {id:"m5_am",name:"Medication",dose:"Only if needed",time:"As needed",icon:"💊"},
+  ],
+  phase6: [
+    {id:"m6_am",name:"Medication",dose:"Only if needed",time:"As needed",icon:"💊"},
+  ]
+};
+
+const ACTIVITY = {
+  preop: {
+    no:["No vaping, e-cigarettes, or tobacco","No alcohol","No ibuprofen, aspirin, or NSAIDs","No herbal supplements (10 days before)"],
+    yes:["Normal activities are fine","Eat a healthy diet","Stay well hydrated","Get adequate sleep"],
+    warn:[]
+  },
+  phase1: {
+    no:["No physical activity or exertion","No going out","No sports, gym, or rough play","No school yet"],
+    yes:["Rest as much as possible","Sip fluids constantly","Watch TV, listen to music","Ice pack on neck for comfort"],
+    warn:["Ear pain is referred pain from surgery — normal","Anesthesia effects may linger for 24–48 hours"]
+  },
+  phase2: {
+    no:["No physical activity","No school","No sports or gym","No rough play or exertion","No swimming"],
+    yes:["Bed rest and couch rest only","Soft foods and liquids","Ice pack and warm ear compress","Rest — this is the hardest phase"],
+    warn:["Pain peaks Days 3–5 — this is expected","Stay ahead of pain — take meds on schedule","Ear pain begins — warm compress helps"]
+  },
+  phase3: {
+    no:["No physical activity","No gym, PE, or sports","No swimming","No school yet (Days 6–7)"],
+    yes:["Rest continues","Light movement around the house ok after Day 7","Return to school possible Day 7–10 if pain allows","Soft foods"],
+    warn:["⚠️ HIGHEST BLEEDING RISK — Days 7–10","Scabs are falling off — completely normal","Pain may spike again around Day 7 — normal"]
+  },
+  phase4: {
+    no:["No gym, PE, or organized sports","No swimming","No contact sports","No horseback riding yet"],
+    yes:["Short walks around the house or neighborhood ok","Return to school allowed","Soft/expanding diet"],
+    warn:["Scabs almost fully gone","Still no vigorous activity — healing continues beneath surface"]
+  },
+  phase5: {
+    no:["No contact sports","No horseback riding until doctor clears it","No vigorous exercise yet"],
+    yes:["Light activity and walks ok","Return to school full-time","Normal soft diet","Gradually increasing activity level"],
+    warn:["Normal diet fully resumes Day 21","Get surgeon clearance before returning to riding/sports"]
+  },
+  phase6: {
+    no:["No riding until surgeon has cleared it"],
+    yes:["Normal diet fully resumed","Normal activity — return to life!","Riding with surgeon clearance","Back to full strength"],
+    warn:["Confirm surgeon clearance before riding or contact sports","You have fully recovered 🎉"]
+  }
+};
+
+const CONTACTS = [
+  {icon:"🏥",name:"Surgeon / ENT",number:"[Add number from Doctor_Supplements]",desc:"Primary surgeon — call for any concerns"},
+  {icon:"📋",name:"After-Hours Line",number:"[Add from Doctor_Supplements]",desc:"Surgeon's after-hours emergency line"},
+  {icon:"🏨",name:"Surgery Center",number:"[Add from Doctor_Supplements]",desc:"Outpatient surgical facility"},
+  {icon:"💊",name:"Pharmacy",number:"[Add from Doctor_Supplements]",desc:"Prescriptions and medication questions"},
+  {icon:"🚨",name:"911",number:"911",desc:"Life-threatening emergencies"},
+  {icon:"🏥",name:"Nearest ER",number:"[Add from Doctor_Supplements]",desc:"Emergency room — for bleeding or severe symptoms"},
+  {icon:"☠️",name:"Poison Control",number:"1-800-222-1222",desc:"Medication overdose or accidental ingestion"},
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let currentDayIndex = 0; // 0 = surgery day (Day 1)
+let currentView = 'patient'; // 'patient' | 'caregiver'
+let currentPage = 'today';
+let currentSection = 'checklist';
+let alarmTimers = [];
+
+function todayDayIndex() {
+  return dateToIndex(new Date());
+}
+
+function getKey(dayIndex, field) {
+  return `india_recovery_d${dayIndex}_${field}`;
+}
+
+function saveData(dayIndex, field, value) {
+  try { localStorage.setItem(getKey(dayIndex, field), JSON.stringify(value)); } catch(e){}
+}
+
+function loadData(dayIndex, field, def) {
+  try {
+    const v = localStorage.getItem(getKey(dayIndex, field));
+    return v !== null ? JSON.parse(v) : def;
+  } catch(e) { return def; }
+}
+
+// ============================================================
+// DAY INFO HELPERS
+// ============================================================
+function getDayNumber(idx) { return idx + 1; } // post-op day number (1-indexed)
+function isPreOp(idx) { return idx < 0; }
+function isSurgeryEve(idx) { return idx === -1; }
+
+function getChecklist(idx) {
+  if (idx <= -2) return CHECKLISTS.preop;
+  if (idx === -1) return CHECKLISTS.surgeve;
+  const p = getPhase(getDayNumber(idx));
+  if (p.id === 1) return CHECKLISTS.phase1;
+  if (p.id === 2) return CHECKLISTS.phase2;
+  if (p.id === 3) return CHECKLISTS.phase3;
+  if (p.id === 4) return CHECKLISTS.phase4;
+  if (p.id === 5) return CHECKLISTS.phase5;
+  return CHECKLISTS.phase6;
+}
+
+function getMeds(idx) {
+  if (idx < 0) return [];
+  const p = getPhase(getDayNumber(idx));
+  if (p.id === 1) return MED_SCHEDULE.phase1;
+  if (p.id === 2) return MED_SCHEDULE.phase2;
+  if (p.id === 3) return MED_SCHEDULE.phase3;
+  if (p.id === 4) return MED_SCHEDULE.phase4;
+  if (p.id === 5) return MED_SCHEDULE.phase5;
+  return MED_SCHEDULE.phase6;
+}
+
+function getActivityInfo(idx) {
+  if (idx < 0) return ACTIVITY.preop;
+  const p = getPhase(getDayNumber(idx));
+  if (p.id === 1) return ACTIVITY.phase1;
+  if (p.id === 2) return ACTIVITY.phase2;
+  if (p.id === 3) return ACTIVITY.phase3;
+  if (p.id === 4) return ACTIVITY.phase4;
+  if (p.id === 5) return ACTIVITY.phase5;
+  return ACTIVITY.phase6;
+}
+
+function getTheme(idx) {
+  const i = idx + PRE_OP_COUNT;
+  return THEMES[Math.min(i, THEMES.length-1)] || THEMES[0];
+}
+
+function getMessage(idx) {
+  const i = idx + PRE_OP_COUNT;
+  return MESSAGES[Math.min(i, MESSAGES.length-1)] || MESSAGES[0];
+}
+
+function getDayLabel(idx) {
+  if (isPreOp(idx)) {
+    const daysUntil = Math.abs(idx);
+    return idx === -1 ? "Surgery Eve" : `Pre-Op (${daysUntil}d before)`;
+  }
+  return `Day ${getDayNumber(idx)}`;
+}
+
+function formatDate(d) {
+  return d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+
+// ============================================================
+// RENDERING
+// ============================================================
+function render() {
+  const idx = currentDayIndex;
+  const phase = isPreOp(idx) ? PHASES[0] : getPhase(getDayNumber(idx));
+  const theme = getTheme(idx);
+  const msg = getMessage(idx);
+  const date = dayIndexToDate(idx);
+
+  // Background
+  document.getElementById('day-bg').style.background = theme.grad;
+
+  // Header
+  document.getElementById('header-sub').textContent = getDayLabel(idx) + ' • ' + formatDate(date);
+  document.getElementById('phase-name').textContent = phase.name;
+  document.getElementById('phase-dot').style.background = phase.dot;
+  document.getElementById('day-date-label').textContent = formatDate(date) + ' — ' + theme.name;
+
+  // Nav
+  renderDayNav();
+
+  // Pages
+  if (currentPage === 'today') {
+    renderMotivational(msg);
+    renderScoreRow(idx);
+    renderChecklist(idx);
+    renderTrackers(idx);
+    renderMeds(idx);
+    renderFood(idx);
+    renderNotes(idx);
+    renderActivity(idx);
+  } else if (currentPage === 'calendar') {
+    renderCalendar();
+  } else if (currentPage === 'contacts') {
+    renderContacts();
+  }
+
+  document.title = `🐴 India's Recovery — ${getDayLabel(idx)}`;
+}
+
+function renderDayNav() {
+  const nav = document.getElementById('day-nav');
+  nav.innerHTML = '';
+  const start = -PRE_OP_COUNT;
+  const end = POST_OP_COUNT - 1;
+  for (let i = start; i <= end; i++) {
+    const d = dayIndexToDate(i);
+    const phase = isPreOp(i) ? PHASES[0] : getPhase(getDayNumber(i));
+    const btn = document.createElement('button');
+    btn.className = 'day-nav-btn' + (i === currentDayIndex ? ' active' : '') + (isPreOp(i) ? ' preop' : '');
+    const hasData = loadData(i,'checkedItems',null);
+    if (hasData && Object.keys(hasData).length > 0) btn.classList.add('has-data');
+    btn.innerHTML = `<span class="day-num">${isPreOp(i) ? (i === -1 ? 'Eve' : 'P'+Math.abs(i)) : getDayNumber(i)}</span><span style="font-size:8px;opacity:0.6">${d.getMonth()+1}/${d.getDate()}</span>`;
+    btn.style.color = i === currentDayIndex ? '#fff' : phase.dot;
+    if (i !== currentDayIndex) btn.style.opacity = '0.7';
+    btn.onclick = () => { currentDayIndex = i; render(); scrollNavToActive(); };
+    nav.appendChild(btn);
+  }
+  scrollNavToActive();
+}
+
+function scrollNavToActive() {
+  const nav = document.getElementById('day-nav');
+  const active = nav.querySelector('.active');
+  if (active) active.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+}
+
+function renderMotivational(msg) {
+  document.getElementById('motive-card').innerHTML = `
+    <div class="motive-icon">🐴</div>
+    <div class="motive-text">"${msg.text}"</div>
+    ${msg.sub ? `<div class="motive-sub">${msg.sub}</div>` : ''}
+  `;
+}
+
+function renderScoreRow(idx) {
+  const checklist = getChecklist(idx);
+  const items = currentView === 'patient' ? checklist.patient : checklist.caregiver;
+  const checked = loadData(idx,'checkedItems',{});
+  const doneCount = items.filter(i=>checked[i.id]).length;
+  const total = items.length;
+  const pct = total > 0 ? Math.round((doneCount/total)*100) : 0;
+  const fluid = loadData(idx,'fluidOz',0);
+  const fluidPct = Math.min(100,Math.round((fluid/DAILY_FLUID_GOAL)*100));
+  const painArr = [loadData(idx,'pain_am',null),loadData(idx,'pain_pm',null),loadData(idx,'pain_eve',null)].filter(x=>x!==null);
+  const avgPain = painArr.length ? (painArr.reduce((a,b)=>a+b,0)/painArr.length).toFixed(1) : '—';
+  const ringColor = pct >= 80 ? '#27ae60' : pct >= 50 ? '#f39c12' : '#e74c3c';
+  const circumference = 2 * Math.PI * 26;
+  const dashOffset = circumference - (pct/100)*circumference;
+  document.getElementById('score-row').innerHTML = `
+    <div class="score-card" style="display:flex;align-items:center;gap:12px;flex:2">
+      <div class="ring-wrap">
+        <svg class="ring-svg" width="70" height="70" viewBox="0 0 70 70">
+          <circle class="ring-bg" cx="35" cy="35" r="26"/>
+          <circle class="ring-fill" cx="35" cy="35" r="26" stroke="${ringColor}"
+            stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}"/>
+        </svg>
+        <div class="ring-text" style="color:${ringColor}">${pct}%</div>
+      </div>
+      <div>
+        <div class="score-val" style="font-size:18px">${doneCount}/${total}</div>
+        <div class="score-label">Tasks Done</div>
+      </div>
+    </div>
+    <div class="score-card">
+      <div class="score-val" style="color:#4db8ff">${fluid}oz</div>
+      <div class="score-label">Fluid (goal: ${DAILY_FLUID_GOAL}oz)</div>
+      <div class="fluid-progress" style="margin-top:6px;margin-bottom:0">
+        <div class="fluid-bar" style="width:${fluidPct}%"></div>
+      </div>
+    </div>
+    <div class="score-card">
+      <div class="score-val" style="color:${avgPain==='—'?'var(--text3)':avgPain>=7?'#e74c3c':avgPain>=4?'#f39c12':'#27ae60'}">${avgPain}</div>
+      <div class="score-label">Avg Pain</div>
+    </div>
+  `;
+}
+
+function renderChecklist(idx) {
+  const checklist = getChecklist(idx);
+  const items = currentView === 'patient' ? checklist.patient : checklist.caregiver;
+  const checked = loadData(idx,'checkedItems',{});
+  let html = `<div class="card-header"><div class="card-title"><span class="icon">${currentView==='patient'?'🌸':'🤝'}</span>${currentView==='patient'?"India's Tasks":"Caregiver Tasks"}</div><span style="font-size:12px;color:var(--text2)">${items.filter(i=>checked[i.id]).length}/${items.length} done</span></div>`;
+  items.forEach(item => {
+    const isDone = !!checked[item.id];
+    html += `<div class="check-item">
+      <div class="check-box${isDone?' checked':''}" onclick="toggleCheck('${item.id}',${idx})"></div>
+      <span class="check-text${isDone?' checked':''}">
+        ${item.text}
+        ${item.urgent?'<span class="check-badge badge-urgent">Important</span>':''}
+        ${item.caregiver?'<span class="check-badge badge-caregiver">Caregiver</span>':''}
+      </span>
+    </div>`;
+  });
+  if (idx === 0 && isPreOp(idx-1)) {
+    html += `<div style="margin-top:12px;padding:10px;background:rgba(192,57,43,0.1);border-radius:10px;font-size:12px;color:#e74c3c;text-align:center">⚠️ Surgery was today — rest, hydrate, follow all instructions</div>`;
+  }
+  document.getElementById('checklist-card').innerHTML = html;
+}
+
+function toggleCheck(itemId, dayIdx) {
+  const checked = loadData(dayIdx,'checkedItems',{});
+  checked[itemId] = !checked[itemId];
+  saveData(dayIdx,'checkedItems',checked);
+  renderChecklist(dayIdx);
+  renderScoreRow(dayIdx);
+  renderDayNav();
+}
+
+function renderTrackers(idx) {
+  renderFluid(idx);
+  renderPain(idx);
+  renderMood(idx);
+  renderTemp(idx);
+  renderSleep(idx);
+}
+
+function renderFluid(idx) {
+  const oz = loadData(idx,'fluidOz',0);
+  const log = loadData(idx,'fluidLog',[]);
+  const pct = Math.min(100,Math.round((oz/DAILY_FLUID_GOAL)*100));
+  let logHtml = '';
+  log.forEach((entry,i) => {
+    logHtml += `<div class="fluid-entry"><span>${entry.icon} ${entry.label} (+${entry.oz}oz)</span><span style="color:var(--text3)">${entry.time}<span class="fluid-entry-del" onclick="deleteFluidEntry(${idx},${i})">✕</span></span></div>`;
+  });
+  document.getElementById('fluid-card').innerHTML = `
+    <div class="card-header"><div class="card-title"><span class="icon">💧</span>Fluid Intake</div></div>
+    <div class="fluid-goal">Daily Goal: ${DAILY_FLUID_GOAL} oz — About 8 glasses. Sip constantly.</div>
+    <div class="fluid-progress"><div class="fluid-bar" style="width:${pct}%"></div></div>
+    <div class="fluid-count">${oz} oz</div>
+    <div class="fluid-oz">${pct}% of daily goal${pct>=100?' 🎉 Goal reached!':''}</div>
+    <div class="fluid-btns">
+      <button class="fluid-btn" onclick="addFluid(${idx},4,'💧','Small sip')">+4oz<br><small>Sip</small></button>
+      <button class="fluid-btn" onclick="addFluid(${idx},8,'🥤','Glass of water')">+8oz<br><small>Glass</small></button>
+      <button class="fluid-btn" onclick="addFluid(${idx},8,'🧃','Juice')">+8oz<br><small>Juice</small></button>
+      <button class="fluid-btn" onclick="addFluid(${idx},6,'🍦','Popsicle')">+6oz<br><small>Popsicle</small></button>
+      <button class="fluid-btn" onclick="addFluid(${idx},8,'⚡','Gatorade')">+8oz<br><small>Gatorade</small></button>
+      <button class="fluid-btn" onclick="addFluid(${idx},6,'🍮','Jell-O')">+6oz<br><small>Jell-O</small></button>
+    </div>
+    ${log.length > 0 ? `<div class="fluid-log" style="margin-top:12px">${logHtml}</div>` : ''}
+    ${oz > 0 ? `<button onclick="resetFluid(${idx})" style="margin-top:10px;background:none;color:var(--text3);font-size:11px;text-decoration:underline;width:100%;text-align:center">Reset today's log</button>` : ''}
+  `;
+}
+
+function addFluid(idx, oz, icon, label) {
+  const total = loadData(idx,'fluidOz',0) + oz;
+  const log = loadData(idx,'fluidLog',[]);
+  const now = new Date();
+  log.push({oz,icon,label,time:`${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`});
+  saveData(idx,'fluidOz',total);
+  saveData(idx,'fluidLog',log);
+  renderFluid(idx);
+  renderScoreRow(idx);
+}
+
+function deleteFluidEntry(idx, entryIndex) {
+  const log = loadData(idx,'fluidLog',[]);
+  const removed = log.splice(entryIndex,1)[0];
+  const total = Math.max(0, loadData(idx,'fluidOz',0) - removed.oz);
+  saveData(idx,'fluidLog',log);
+  saveData(idx,'fluidOz',total);
+  renderFluid(idx);
+  renderScoreRow(idx);
+}
+
+function resetFluid(idx) {
+  if(confirm('Reset fluid log for this day?')){saveData(idx,'fluidOz',0);saveData(idx,'fluidLog',[]);renderFluid(idx);renderScoreRow(idx);}
+}
+
+const PAIN_COLORS = ['','#27ae60','#2ecc71','#a8d428','#f1c40f','#f39c12','#e67e22','#e74c3c','#c0392b','#922b21','#7b241c'];
+
+function renderPain(idx) {
+  const slots = [
+    {key:'pain_am',label:'Morning Pain'},
+    {key:'pain_pm',label:'Afternoon Pain'},
+    {key:'pain_eve',label:'Evening Pain'},
+  ];
+  let html = `<div class="card-header"><div class="card-title"><span class="icon">😣</span>Pain Level</div><span style="font-size:11px;color:var(--text2)">1 = No pain, 10 = Worst</span></div>`;
+  slots.forEach(slot => {
+    const val = loadData(idx,slot.key,null);
+    html += `<div class="pain-row"><div class="pain-label">${slot.label}${val!==null?` <span style="color:${PAIN_COLORS[val]};font-weight:800">${val}/10</span>`:''}</div><div class="pain-scale">`;
+    for(let n=1;n<=10;n++){
+      const sel = val===n;
+      html+=`<button class="pain-btn${sel?' selected':''}" style="${sel?`background:${PAIN_COLORS[n]}`:'color:var(--text3)'}" onclick="setPain('${slot.key}',${idx},${n})">${n}</button>`;
+    }
+    html += `</div></div>`;
+  });
+  document.getElementById('pain-card').innerHTML = html;
+}
+
+function setPain(key,idx,val){saveData(idx,key,val);renderPain(idx);renderScoreRow(idx);}
+
+const MOODS = [
+  {id:'awful',emoji:'😞',label:'Rough'},
+  {id:'bad',emoji:'😔',label:'Hard'},
+  {id:'ok',emoji:'😐',label:'Ok'},
+  {id:'good',emoji:'🙂',label:'Good'},
+  {id:'great',emoji:'😊',label:'Great'},
+];
+
+function renderMood(idx) {
+  const val = loadData(idx,'mood',null);
+  let html = `<div class="card-header"><div class="card-title"><span class="icon">💜</span>Mood Check-In</div></div><div class="mood-row">`;
+  MOODS.forEach(m => {
+    html += `<button class="mood-btn${val===m.id?' selected':''}" onclick="setMood('${m.id}',${idx})"><span class="mood-emoji">${m.emoji}</span><span class="mood-text">${m.label}</span></button>`;
+  });
+  html += `</div>`;
+  document.getElementById('mood-card').innerHTML = html;
+}
+
+function setMood(val,idx){saveData(idx,'mood',val);renderMood(idx);}
+
+function tempStatus(t) {
+  if (!t) return '';
+  const f = parseFloat(t);
+  if (isNaN(f)) return '';
+  if (f >= 101) return '<span class="temp-status temp-warn">⚠️ High — call doctor if persists</span>';
+  if (f >= 100) return '<span class="temp-status temp-low-warn">Watch — monitor closely</span>';
+  return '<span class="temp-status temp-normal">Normal range ✓</span>';
+}
+
+function renderTemp(idx) {
+  const am = loadData(idx,'temp_am','');
+  const pm = loadData(idx,'temp_pm','');
+  document.getElementById('temp-card').innerHTML = `
+    <div class="card-header"><div class="card-title"><span class="icon">🌡️</span>Temperature</div><span style="font-size:11px;color:var(--text2)">°F</span></div>
+    <div class="temp-row">
+      <div class="temp-input-wrap">
+        <div class="temp-label">Morning</div>
+        <input class="temp-input" type="number" step="0.1" placeholder="98.6" value="${am}" oninput="saveTemp('temp_am',${idx},this.value)" inputmode="decimal">
+        ${tempStatus(am)}
+      </div>
+      <div class="temp-input-wrap">
+        <div class="temp-label">Evening</div>
+        <input class="temp-input" type="number" step="0.1" placeholder="98.6" value="${pm}" oninput="saveTemp('temp_pm',${idx},this.value)" inputmode="decimal">
+        ${tempStatus(pm)}
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-top:8px">Normal: 97–99°F. Call doctor if fever above 100°F lasts more than 48 hours.</div>
+  `;
+}
+
+function saveTemp(key,idx,val){saveData(idx,key,val);renderTemp(idx);}
+
+function renderSleep(idx) {
+  const hrs = loadData(idx,'sleep_hrs','');
+  const qual = loadData(idx,'sleep_qual','');
+  document.getElementById('sleep-card').innerHTML = `
+    <div class="card-header"><div class="card-title"><span class="icon">😴</span>Sleep <span style="font-size:10px;font-weight:400;color:var(--text3)">(optional)</span></div></div>
+    <div class="sleep-wrap">
+      <input class="sleep-input" type="number" step="0.5" min="0" max="24" placeholder="7" value="${hrs}" oninput="saveData(${idx},'sleep_hrs',this.value)" inputmode="decimal">
+      <span style="font-size:13px;color:var(--text2)">hours</span>
+      <select class="sleep-select" onchange="saveData(${idx},'sleep_qual',this.value)">
+        <option value="">Sleep quality...</option>
+        <option value="poor" ${qual==='poor'?'selected':''}>Poor — lots of waking</option>
+        <option value="fair" ${qual==='fair'?'selected':''}>Fair — some waking</option>
+        <option value="good" ${qual==='good'?'selected':''}>Good</option>
+        <option value="great" ${qual==='great'?'selected':''}>Great — slept through</option>
+      </select>
+    </div>
+  `;
+}
+
+function renderMeds(idx) {
+  const meds = getMeds(idx);
+  const taken = loadData(idx,'medsTaken',{});
+  let html = `<div class="card-header"><div class="card-title"><span class="icon">💊</span>Medications</div></div>`;
+  if (meds.length === 0 || idx < 0) {
+    html += `<div style="text-align:center;color:var(--text3);padding:20px;font-size:14px">No medications scheduled for pre-op days.<br>Check your Doctor Supplements folder.</div>`;
+  } else {
+    html += `<div style="font-size:12px;color:var(--text2);margin-bottom:12px">⚠️ These are placeholder schedules. Always follow your doctor's specific instructions.</div>`;
+    meds.forEach(med => {
+      const isTaken = !!taken[med.id];
+      html += `<div class="med-item${isTaken?' taken':''}">
+        <span class="med-icon">${med.icon}</span>
+        <div class="med-info">
+          <div class="med-name">${med.name}</div>
+          <div class="med-dose">${med.dose}</div>
+          <div class="med-time">${med.time}</div>
+        </div>
+        <span class="alarm-bell${loadData(idx,'alarm_'+med.id,false)?' active':''}" title="Set alarm" onclick="toggleAlarm('${med.id}',${idx},'${med.name}','${med.time}')">🔔</span>
+        <button class="med-check${isTaken?' taken':''}" onclick="toggleMed('${med.id}',${idx})">${isTaken?'✓':''}</button>
+      </div>`;
+    });
+  }
+  html += `<div style="margin-top:12px;padding:10px;background:var(--surface2);border-radius:10px;font-size:12px;color:var(--text2)">📋 Update medication details in the <strong>Doctor_Supplements/01_Prescribed_Medications.md</strong> file.</div>`;
+  document.getElementById('meds-card').innerHTML = html;
+}
+
+function toggleMed(medId,idx){const t=loadData(idx,'medsTaken',{});t[medId]=!t[medId];saveData(idx,'medsTaken',t);renderMeds(idx);}
+
+function toggleAlarm(medId,idx,name,time){
+  const key='alarm_'+medId;
+  const active=loadData(idx,key,false);
+  saveData(idx,key,!active);
+  if (!active) scheduleAlarm(name,time);
+  renderMeds(idx);
+}
+
+function scheduleAlarm(name,timeStr) {
+  if(!('Notification' in window)) return;
+  if(timeStr==='As needed') { showAlarm(name,'Take when needed as directed by your doctor'); return; }
+  const [h,m] = timeStr.replace(' AM','').replace(' PM','').split(':').map(Number);
+  let alarmH = h;
+  if (timeStr.includes('PM') && h !== 12) alarmH = h + 12;
+  if (timeStr.includes('AM') && h === 12) alarmH = 0;
+  const now = new Date();
+  const alarm = new Date(now.getFullYear(),now.getMonth(),now.getDate(),alarmH,m||0,0);
+  if (alarm <= now) alarm.setDate(alarm.getDate()+1);
+  const ms = alarm - now;
+  const t = setTimeout(() => showAlarm(name,`Time for ${name}! (${timeStr})`), ms);
+  alarmTimers.push(t);
+}
+
+function showAlarm(title,sub) {
+  document.getElementById('alarm-title').textContent = title;
+  document.getElementById('alarm-sub').textContent = sub;
+  document.getElementById('alarm-overlay').classList.add('show');
+  try {
+    const ctx = new AudioContext();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.value = 880; g.gain.value = 0.3;
+    o.start(); o.stop(ctx.currentTime + 0.5);
+    setTimeout(()=>{o.frequency.value=1100;o.start();o.stop(ctx.currentTime+0.5);},600);
+  } catch(e){}
+}
+
+function dismissAlarm() { document.getElementById('alarm-overlay').classList.remove('show'); }
+
+function renderFood(idx) {
+  const log = loadData(idx,'foodLog',[]);
+  let logHtml = '';
+  log.forEach((item,i) => {
+    logHtml += `<div class="food-entry"><span>${item}</span><span class="food-del" onclick="deleteFood(${idx},${i})">✕</span></div>`;
+  });
+  const phase = isPreOp(idx) ? null : getPhase(getDayNumber(idx));
+  let dietTip = '';
+  if (!phase || phase.id <= 2) dietTip = '💡 Clear liquids and soft foods only. No hot, crunchy, or citrus foods.';
+  else if (phase.id === 3) dietTip = '💡 Soft foods. Mashed potatoes, scrambled eggs, yogurt, pudding.';
+  else if (phase.id === 4) dietTip = '💡 Expanding soft diet. Try more variety as tolerated.';
+  else if (phase.id >= 5) dietTip = `💡 ${getDayNumber(idx)>=21?'Normal diet resumed 🎉':'Soft/normal foods. Day 21 = full diet returns.'}`;
+  document.getElementById('food-card').innerHTML = `
+    <div class="card-header"><div class="card-title"><span class="icon">🍽️</span>Food & Diet Log</div></div>
+    ${dietTip ? `<div style="padding:8px 12px;background:rgba(124,92,191,0.1);border-radius:8px;font-size:12px;color:var(--accent2);margin-bottom:10px">${dietTip}</div>` : ''}
+    <div class="food-input-row">
+      <input class="food-input" id="food-input-${idx}" type="text" placeholder="What did you eat or drink?">
+      <button class="food-add-btn" onclick="addFood(${idx})">Add</button>
+    </div>
+    ${logHtml || `<div style="text-align:center;color:var(--text3);padding:16px;font-size:13px">No food logged today yet.</div>`}
+  `;
+  const fi = document.getElementById(`food-input-${idx}`);
+  if (fi) fi.addEventListener('keypress', e => { if(e.key==='Enter') addFood(idx); });
+}
+
+function addFood(idx) {
+  const inp = document.getElementById(`food-input-${idx}`);
+  if (!inp || !inp.value.trim()) return;
+  const log = loadData(idx,'foodLog',[]);
+  log.push(inp.value.trim());
+  saveData(idx,'foodLog',log);
+  renderFood(idx);
+}
+
+function deleteFood(idx,i) {
+  const log = loadData(idx,'foodLog',[]);
+  log.splice(i,1);
+  saveData(idx,'foodLog',log);
+  renderFood(idx);
+}
+
+function renderNotes(idx) {
+  const patNotes = loadData(idx,'notes_patient','');
+  const careNotes = loadData(idx,'notes_caregiver','');
+  document.getElementById('notes-card').innerHTML = `
+    <div class="card-header"><div class="card-title"><span class="icon">📝</span>Daily Notes</div></div>
+    <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:6px">🌸 India's Notes</div>
+    <textarea class="notes-area" placeholder="How are you feeling today? Any questions for the doctor?" oninput="saveData(${idx},'notes_patient',this.value)">${patNotes}</textarea>
+    <div style="font-size:12px;font-weight:700;color:#e8931a;margin:10px 0 6px">🤝 Caregiver Notes</div>
+    <textarea class="notes-area" placeholder="Caregiver observations, questions for doctor, anything unusual..." oninput="saveData(${idx},'notes_caregiver',this.value)">${careNotes}</textarea>
+  `;
+}
+
+function renderActivity(idx) {
+  const info = getActivityInfo(idx);
+  let html = `<div class="card-header"><div class="card-title"><span class="icon">🏃</span>Activity Guide</div></div>`;
+  if (info.no.length) {
+    html += `<div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#e74c3c;margin-bottom:6px;letter-spacing:0.5px">🚫 Avoid</div>`;
+    info.no.forEach(r => html += `<div class="restriction-item no">${r}</div>`);
+  }
+  if (info.yes.length) {
+    html += `<div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#27ae60;margin:10px 0 6px;letter-spacing:0.5px">✅ Allowed</div>`;
+    info.yes.forEach(r => html += `<div class="restriction-item yes">${r}</div>`);
+  }
+  if (info.warn.length) {
+    html += `<div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#f39c12;margin:10px 0 6px;letter-spacing:0.5px">⚠️ Notes</div>`;
+    info.warn.forEach(r => html += `<div class="restriction-item warn">${r}</div>`);
+  }
+  document.getElementById('activity-card').innerHTML = html;
+}
+
+function renderCalendar() {
+  let html = `
+    <div class="card-header"><div class="card-title"><span class="icon">📅</span>30-Day Recovery Calendar</div></div>
+    <div class="cal-legend">
+      <span class="leg-item"><span class="leg-dot" style="background:#5a5040"></span>Pre-Op</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#1e3a5f"></span>Days 1–2</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#6b0f0f"></span>Days 3–5 Peak Pain</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#7a3500"></span>Days 6–10 High Risk</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#5c4a00"></span>Days 11–14 Healing</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#1a5020"></span>Days 15–21 Improving</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#303040"></span>Days 22–30 Recovery</span>
+    </div>
+    <div style="margin:10px 0;font-size:10px;color:var(--text3);text-align:center">Tap any day to navigate to it</div>
+    <div class="mini-cal">
+  `;
+  const start = -PRE_OP_COUNT;
+  const end = POST_OP_COUNT - 1;
+  for (let i = start; i <= end; i++) {
+    const d = dayIndexToDate(i);
+    const phase = isPreOp(i) ? PHASES[0] : getPhase(getDayNumber(i));
+    const isActive = i === currentDayIndex;
+    const isToday = i === todayDayIndex();
+    const label = isPreOp(i) ? (i===-1?'Eve':'P'+Math.abs(i)) : getDayNumber(i);
+    html += `<div class="cal-day ${phase.css}${isActive?' active-day':''}" 
+      onclick="currentDayIndex=${i};showPage('today',document.getElementById('nav-today'));render()" 
+      title="${getDayLabel(i)} — ${formatDate(d)}">
+      <span class="cal-num">${label}</span>
+      <span class="cal-date">${d.getMonth()+1}/${d.getDate()}</span>
+      ${isToday?'<span style="position:absolute;top:1px;right:2px;font-size:7px">●</span>':''}
+    </div>`;
+  }
+  html += `</div>
+    <div style="margin-top:16px">
+      ${PHASES.slice(1).map(p=>`
+        <div style="padding:10px;border-radius:10px;background:var(--surface2);margin-bottom:8px;border-left:4px solid ${p.dot}">
+          <div style="font-size:13px;font-weight:700;color:${p.dot}">${p.emoji} ${p.name}</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:2px">Days ${p.days[0]}–${p.days[p.days.length-1]}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  document.getElementById('calendar-card').innerHTML = html;
+}
+
+function renderContacts() {
+  let html = `
+    <div class="card-header"><div class="card-title"><span class="icon">📞</span>Emergency Contacts</div></div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:12px;padding:8px 12px;background:rgba(192,57,43,0.1);border-radius:8px">📋 Update contact numbers in <strong>Doctor_Supplements/04_Emergency_Contacts.md</strong></div>
+  `;
+  CONTACTS.forEach(c => {
+    html += `<div class="contact-item">
+      <span class="contact-icon">${c.icon}</span>
+      <div class="contact-info">
+        <div class="contact-name">${c.name}</div>
+        <div class="contact-number">${c.number}</div>
+        <div class="contact-desc">${c.desc}</div>
+      </div>
+      ${c.number !== '[Add from Doctor_Supplements]' && c.number !== '[Add number from Doctor_Supplements]' ? `<a href="tel:${c.number.replace(/[^0-9]/g,'')}" class="call-btn">Call</a>` : ''}
+    </div>`;
+  });
+  html += `<div style="margin-top:16px;padding:12px;background:rgba(192,57,43,0.1);border-radius:12px;text-align:center">
+    <div style="font-size:20px;margin-bottom:4px">🚨</div>
+    <div style="font-size:15px;font-weight:800;color:#e74c3c">Any bright red blood? → ER immediately</div>
+    <div style="font-size:12px;color:var(--text2);margin-top:4px">Do not wait. Bleeding after tonsillectomy is a medical emergency.</div>
+  </div>`;
+  document.getElementById('contacts-card').innerHTML = html;
+}
+
+// ============================================================
+// UI CONTROLS
+// ============================================================
+function toggleView() {
+  currentView = currentView === 'patient' ? 'caregiver' : 'patient';
+  const btn = document.getElementById('view-toggle');
+  const icon = document.getElementById('view-icon');
+  const label = document.getElementById('view-label');
+  if (currentView === 'patient') {
+    btn.className = 'toggle-btn patient';
+    icon.textContent = '🌸'; label.textContent = 'India';
+  } else {
+    btn.className = 'toggle-btn caregiver';
+    icon.textContent = '🤝'; label.textContent = 'Caregiver';
+  }
+  renderChecklist(currentDayIndex);
+  renderScoreRow(currentDayIndex);
+}
+
+function toggleMode() {
+  const isDark = document.getElementById('app').getAttribute('data-theme') === 'dark';
+  document.getElementById('app').setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('mode-btn').textContent = isDark ? '🌙' : '☀️';
+  localStorage.setItem('india_theme', isDark ? 'light' : 'dark');
+}
+
+function showSection(name, btn) {
+  document.querySelectorAll('.section-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentSection = name;
+  document.querySelectorAll('[id^="section-"]').forEach(el=>el.classList.remove('active'));
+  const target = document.getElementById('section-'+name);
+  if (target) target.classList.add('active');
+}
+
+function showPage(name, btn) {
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentPage = name;
+  document.querySelectorAll('[id^="page-"]').forEach(el=>el.classList.remove('active'));
+  const target = document.getElementById('page-'+name);
+  if (target) target.classList.add('active');
+  render();
+}
+
+function openModal(name) {
+  document.getElementById('modal-'+name).classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(name) {
+  document.getElementById('modal-'+name).classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.onload = function() {
+  // Load saved theme
+  const savedTheme = localStorage.getItem('india_theme') || 'dark';
+  document.getElementById('app').setAttribute('data-theme', savedTheme);
+  document.getElementById('mode-btn').textContent = savedTheme === 'dark' ? '🌙' : '☀️';
+  // Navigate to today if within range
+  const todayIdx = todayDayIndex();
+  if (todayIdx >= -PRE_OP_COUNT && todayIdx < POST_OP_COUNT) {
+    currentDayIndex = todayIdx;
+  } else if (todayIdx < -PRE_OP_COUNT) {
+    currentDayIndex = -PRE_OP_COUNT;
+  } else {
+    currentDayIndex = POST_OP_COUNT - 1;
+  }
+  render();
+};
+
+// Keyboard nav
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' && currentDayIndex > -PRE_OP_COUNT) { currentDayIndex--; render(); }
+  if (e.key === 'ArrowRight' && currentDayIndex < POST_OP_COUNT-1) { currentDayIndex++; render(); }
+});
+</script>
+</body>
+</html>
